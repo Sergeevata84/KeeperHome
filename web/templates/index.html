@@ -2365,6 +2365,14 @@ async function _crudToggle(checkbox) {
 const SVG_ICONS = {};
 DASHBOARD_MODULES.forEach(function(m) { SVG_ICONS[m.key] = m.svg; });
 
+/* ═══ POPULATE RICH CARDS ═══ */
+function populateRichCards() {
+  updateHeroWeather();
+  updateHeroSummary();
+  updateKitchenCard();
+  updateChildCard();
+}
+
 /* ═══ DASHBOARD RENDER ═══ */
 function renderDashboard() {
   var grid = document.getElementById('dash-grid');
@@ -2377,7 +2385,7 @@ function renderDashboard() {
     var data = results[0];
     var custom = results[1].panels || [];
     var cards = data.cards || [];
-    var modules = data.modules || DASHBOARD_MODULES;
+    var modules = DASHBOARD_MODULES;
 
     fetchPulse();
 
