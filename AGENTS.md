@@ -93,3 +93,51 @@ return '<div class="dash-card ' + sizeClass + '" ...>'
 **Решение:** Добавлена функция `populateRichCards()` перед `renderDashboard()`, которая вызывает `updateHeroWeather()`, `updateHeroSummary()`, `updateKitchenCard()`, `updateChildCard()`.
 
 **Время диагностики:** ~15 минут (поиск через Playwright headless browser).
+
+---
+
+## Инцидент: hero-card загрузка (2026-07-25)
+
+**Что произошло:** Карточка «Дом» бесконечно показывала «загрузка...». Часы показывали `--:--`, дата — `загрузка...`, приветствие было статичным.
+
+**Цепочка:**
+1. В HTML-шаблоне карточки создаются элементы `#hero-clock`, `#hero-date`, `.hero-greeting`.
+2. Функция `updateHeroClock()` **не существовала** — часы никогда не обновлялись.
+3. Функция `updateDate()` писала в `#date-line` (заголовок страницы), а **не** в `#hero-date` (карточка). Это разные элементы.
+4. Приветствие `.hero-greeting` было статичным текстом — `updateGreeting()` писал в `#greeting` (заголовок).
+5. `updateHeroWeather()` и `updateHeroSummary()` работали корректно — данные погоды и сводки загружались.
+
+**Решение:** Создана функция `updateHeroClock()`, которая обновляет `#hero-clock` (часы), `#hero-date` (дата), `.hero-greeting` (приветствие). Вызывается при загрузке + `setInterval` каждые 30 секунд. Добавлен `heroFetchWithTimeout()` для защиты от зависших fetch-запросов (таймаут 5 сек).
+
+**Время диагностики:** ~10 минут.
+
+---
+
+## Правило 6: Обновление DOM-элементов
+
+**Правило:** Если в HTML-шаблоне создаётся элемент с `id`, проверь что **существует функция**, которая обновляет именно этот `id`:
+
+```bash
+grep -r "getElementById('hero-clock')" web/templates/index.html
+```
+
+Если элемент создаётся в одном контексте (карточка), а обновляется в другом (заголовок) — это **разные элементы** с разными `id`. Убедись что `id` совпадают.
+
+---
+
+## Правило 7: Таймауты для fetch-запросов
+
+**Правило:** Все fetch-запросы к API должны иметь таймаут (3–5 сек). Используй `heroFetchWithTimeout()` или аналогичный паттерн:
+
+```js
+function heroFetchWithTimeout(url, timeout) {
+  var controller = new AbortController();
+  var timer = setTimeout(function() { controller.abort(); }, timeout);
+  return fetch(url, {signal: controller.signal}).then(function(r) {
+    clearTimeout(timer);
+    return r;
+  });
+}
+```
+
+Если fetch зависает — элемент должен показать fallback-состояние, а не бесконечную «загрузку».

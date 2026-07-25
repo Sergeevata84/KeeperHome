@@ -2365,8 +2365,53 @@ async function _crudToggle(checkbox) {
 const SVG_ICONS = {};
 DASHBOARD_MODULES.forEach(function(m) { SVG_ICONS[m.key] = m.svg; });
 
+/* ═══ HERO CLOCK ═══ */
+function updateHeroClock() {
+  var clockEl = document.getElementById('hero-clock');
+  var dateEl = document.getElementById('hero-date');
+  if (!clockEl) return;
+  var now = new Date();
+  var hh = String(now.getHours()).padStart(2, '0');
+  var mm = String(now.getMinutes()).padStart(2, '0');
+  clockEl.textContent = hh + ':' + mm;
+  if (dateEl) {
+    var months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+    var days = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+    dateEl.textContent = now.getDate() + ' ' + months[now.getMonth()] + ', ' + days[now.getDay()];
+  }
+  var greetEl = document.querySelector('.hero-greeting');
+  if (greetEl) {
+    var h = now.getHours();
+    var greet = 'Добро пожаловать домой';
+    if (h < 6) greet = 'Тихая ночь';
+    else if (h < 8) greet = 'С возвращением';
+    else if (h < 12) greet = 'Доброе утро';
+    else if (h < 17) greet = 'Добрый день';
+    else if (h < 22) greet = 'Добрый вечер';
+    else greet = 'Спокойной ночи';
+    greetEl.textContent = greet;
+  }
+}
+updateHeroClock();
+setInterval(updateHeroClock, 30000);
+
+/* ═══ HERO DATA TIMEOUT SAFETY ═══ */
+function heroFetchWithTimeout(url, timeout) {
+  var controller = null;
+  if (typeof AbortController !== 'undefined') {
+    controller = new AbortController();
+    var timer = setTimeout(function() { controller.abort(); }, timeout);
+    return fetch(url, {signal: controller.signal}).then(function(r) {
+      clearTimeout(timer);
+      return r;
+    });
+  }
+  return fetch(url);
+}
+
 /* ═══ POPULATE RICH CARDS ═══ */
 function populateRichCards() {
+  updateHeroClock();
   updateHeroWeather();
   updateHeroSummary();
   updateKitchenCard();
@@ -2788,15 +2833,15 @@ function updateHeroWeather() {
   var tempEl = document.getElementById('hero-temp');
   var descEl = document.getElementById('hero-weather-desc');
   if (!tempEl) return;
-  fetch('/api/weather').then(function(r){ return r.json(); }).then(function(d) {
+  heroFetchWithTimeout('/api/weather', 5000).then(function(r){ return r.json(); }).then(function(d) {
     var raw = d.weather || '—';
     if (raw === '—') { tempEl.textContent = '—°'; descEl.textContent = 'нет данных'; return; }
     var tempMatch = raw.match(/[+-]?\d+/);
     var temp = tempMatch ? tempMatch[0] + '°' : '';
     var desc = raw.replace(/[+-]?\d+°?/g, '').trim().substring(0, 30);
     tempEl.textContent = temp || raw;
-    descEl.textContent = desc || 'загрузка...';
-  }).catch(function() { tempEl.textContent = '—°'; descEl.textContent = ''; });
+    descEl.textContent = desc || '';
+  }).catch(function() { tempEl.textContent = '—°'; descEl.textContent = 'нет связи'; });
 }
 
 function updateHeroSummary() {
@@ -2804,9 +2849,9 @@ function updateHeroSummary() {
   if (!el) return;
   var parts = [];
   Promise.all([
-    fetch('/api/checklists').then(function(r){ return r.json(); }).catch(function(){ return {checklists:[]}; }),
-    fetch('/api/calendar/events').then(function(r){ return r.json(); }).catch(function(){ return {events:[]}; }),
-    fetch('/api/habits').then(function(r){ return r.json(); }).catch(function(){ return {habits:[]}; })
+    heroFetchWithTimeout('/api/checklists', 5000).then(function(r){ return r.json(); }).catch(function(){ return {checklists:[]}; }),
+    heroFetchWithTimeout('/api/calendar/events', 5000).then(function(r){ return r.json(); }).catch(function(){ return {events:[]}; }),
+    heroFetchWithTimeout('/api/habits', 5000).then(function(r){ return r.json(); }).catch(function(){ return {habits:[]}; })
   ]).then(function(results) {
     var cl = results[0].checklists || [];
     var ev = results[1].events || [];
