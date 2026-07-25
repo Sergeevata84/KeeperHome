@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Environment
+.env
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+.DS_Store
+Desktop.ini
+
+# Databases (runtime data)
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Logs
+logs/
+*.log
+launch_log.txt
+scripts/server_out.txt
+scripts/server_err.txt
+scripts/launch_stdout.txt
+scripts/launch_stderr.txt
+
+# Backups
+backups/
+
+# Caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Temp files
+temp_*
+*.bak
+*.tmp
+
+# Generated documents
+docs/generated/

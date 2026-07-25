@@ -1,0 +1,22 @@
+# KeeperHome — Хранитель дома
+# Core (stdlib only):
+#   Python 3.10+, sqlite3, json, os, datetime
+
+# Web (optional, for --web mode):
+fastapi>=0.100.0
+uvicorn>=0.20.0
+
+# Voice (optional, for --voice mode):
+speechrecognition>=3.10.0
+pyttsx3>=2.90
+
+# Document generation (optional, for documents module):
+python-docx>=1.2.0
+openpyxl>=3.1.0
+
+# Image generation (optional, for image generator):
+Pillow>=10.0.0
+
+# AI (optional, for --ai mode):
+#   Ollama: https://ollama.com (free, local, no pip needed)
+#   OpenAI: export OPENAI_API_KEY=sk-... (requires API key)

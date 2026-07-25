@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#2E2A25">
+<title>Home — KeeperHome</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+  :root {
+    --bg: #2E2A25;
+    --bg-solid: #38322C;
+    --bg-gradient-1: rgba(212, 155, 90, 0.08);
+    --bg-gradient-2: rgba(212, 155, 90, 0.05);
+    --bg-gradient-center: #38322C;
+    --primary: #D49B5A;
+    --primary-glow: rgba(212, 155, 90, 0.2);
+    --primary-light: #E8B878;
+    --text: #F0E8DC;
+    --text-secondary: #C0B4A4;
+    --text-muted: #8A7E70;
+    --border: rgba(255, 248, 240, 0.12);
+    --bg-card: rgba(255, 248, 240, 0.07);
+    --bg-card-hover: rgba(255, 248, 240, 0.13);
+    --success: #7ABF7A;
+    --warning: #D4A05A;
+    --error: #D46A6A;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  :root[data-time="night"] {
+    --bg: #0C1425; --bg-solid: #101A30;
+    --bg-card: rgba(100, 130, 200, 0.08); --bg-card-hover: rgba(100, 130, 200, 0.14);
+    --primary: #7098D0; --primary-light: #90B0E0;
+    --text: #D8E0F0; --text-secondary: #9AA8C4; --text-muted: #5A6880;
+    --border: rgba(100, 130, 200, 0.12);
+  }
+  :root[data-time="morning"] {
+    --bg: #2E2820; --bg-solid: #3A3228;
+    --bg-card: rgba(255, 240, 200, 0.09); --bg-card-hover: rgba(255, 240, 200, 0.16);
+    --primary: #E8A840; --primary-light: #F0C060;
+    --text: #F8F0E0; --text-secondary: #C8B898; --text-muted: #8A7C68;
+    --border: rgba(255, 240, 200, 0.10);
+  }
+  :root[data-time="day"] {
+    --bg: #352E26; --bg-solid: #403830;
+    --bg-card: rgba(255, 248, 230, 0.10); --bg-card-hover: rgba(255, 248, 230, 0.17);
+    --primary: #D49B5A; --primary-light: #E8B878;
+    --text: #F5EDE0; --text-secondary: #C0B4A4; --text-muted: #8A7E70;
+    --border: rgba(255, 248, 230, 0.10);
+  }
+  :root[data-time="evening"] {
+    --bg: #2A1E18; --bg-solid: #342820;
+    --bg-card: rgba(220, 140, 80, 0.08); --bg-card-hover: rgba(220, 140, 80, 0.14);
+    --primary: #CC7840; --primary-light: #E89860;
+    --text: #F0E0D0; --text-secondary: #C0A890; --text-muted: #887060;
+    --border: rgba(220, 140, 80, 0.10);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    padding: 16px;
+    padding-top: max(16px, env(safe-area-inset-top));
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .home-header {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 24px; padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .home-back {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(255,248,240,0.06); border: 1px solid var(--border);
+    color: var(--text-secondary); font-size: 16px; cursor: pointer;
+    transition: var(--transition); text-decoration: none;
+  }
+  .home-back:hover { background: rgba(255,248,240,0.12); color: var(--text); }
+  .home-title { font-size: 18px; font-weight: 700; color: var(--text); }
+  .home-title span { color: var(--primary-light); }
+  .home-actions {
+    display: flex; gap: 8px; margin-top: 24px; padding-top: 16px;
+    border-top: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .home-btn {
+    padding: 10px 18px; border-radius: 12px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: var(--transition); border: 1px solid var(--border);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .home-btn-save {
+    background: rgba(122,191,122,0.12); border-color: rgba(122,191,122,0.25);
+    color: var(--success);
+  }
+  .home-btn-save:hover { background: rgba(122,191,122,0.22); }
+  .home-btn-reset {
+    background: rgba(212,106,106,0.08); border-color: rgba(212,106,106,0.2);
+    color: var(--error);
+  }
+  .home-btn-reset:hover { background: rgba(212,106,106,0.18); }
+  .home-btn-back {
+    background: rgba(255,248,240,0.06); color: var(--text-secondary);
+  }
+  .home-btn-back:hover { background: rgba(255,248,240,0.12); color: var(--text); }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--bg-solid); color: var(--text); padding: 10px 20px;
+    border-radius: 12px; font-size: 13px; font-weight: 500;
+    border: 1px solid var(--border); box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999;
+  }
+  .toast.show { opacity: 1; }
+
+  /* ─── Design Panel (copied from main app) ─── */
+  .design-panel { padding: 4px 0 20px; }
+  .dp-section {
+    margin-bottom: 18px; padding: 14px;
+    background: rgba(255,248,240,0.05);
+    border: 1px solid rgba(255,248,240,0.08);
+    border-radius: 14px;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .dp-section-title {
+    font-size: 13px; font-weight: 700; color: var(--primary-light);
+    margin-bottom: 10px; letter-spacing: 0.2px;
+  }
+  .dp-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 0; border-bottom: 1px solid rgba(255,248,240,0.05);
+  }
+  .dp-row:last-child { border-bottom: none; }
+  .dp-label { font-size: 12px; color: var(--text-secondary); }
+  .dp-colors { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .dp-color-swatch {
+    width: 32px; height: 32px; border-radius: 10px;
+    border: 2px solid transparent; cursor: pointer;
+    transition: var(--transition); position: relative; flex-shrink: 0;
+  }
+  .dp-color-swatch.active {
+    border-color: var(--primary-light);
+    box-shadow: 0 0 8px rgba(212,155,90,0.3);
+  }
+  .dp-color-swatch::after {
+    content: '\2713'; position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; color: var(--primary-light);
+    opacity: 0; transition: opacity 0.2s;
+  }
+  .dp-color-swatch.active::after { opacity: 1; }
+  .dp-font-btn {
+    padding: 6px 12px; border-radius: 8px; font-size: 11px; font-weight: 600;
+    cursor: pointer; transition: var(--transition);
+    background: rgba(255,248,240,0.05); border: 1px solid rgba(255,248,240,0.08);
+    color: var(--text-secondary);
+  }
+  .dp-font-btn.active {
+    background: rgba(212,155,90,0.15); border-color: rgba(212,155,90,0.3);
+    color: var(--primary-light);
+  }
+  .dp-fonts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .dp-toggle {
+    width: 40px; height: 22px; border-radius: 11px; cursor: pointer;
+    background: rgba(255,248,240,0.1); position: relative;
+    transition: var(--transition);
+  }
+  .dp-toggle::after {
+    content: ''; position: absolute; top: 3px; left: 3px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--text-muted); transition: var(--transition);
+  }
+  .dp-toggle.active { background: rgba(122,191,122,0.3); }
+  .dp-toggle.active::after { left: 21px; background: var(--success); }
+  .dp-preview { margin-top: 8px; }
+  .dp-preview-card {
+    padding: 14px; border-radius: var(--radius);
+    background: var(--bg-card); border: 1px solid var(--border);
+  }
+  .dp-reset-btn {
+    width: 100%; padding: 10px; border-radius: 10px; font-size: 12px;
+    font-weight: 600; cursor: pointer; transition: var(--transition);
+    background: rgba(212,106,106,0.06); border: 1px solid rgba(212,106,106,0.15);
+    color: var(--error); margin-top: 12px;
+  }
+  .dp-reset-btn:hover { background: rgba(212,106,106,0.15); }
+</style>
+</head>
+<body>
+<div class="home-header">
+  <a href="/" class="home-back">&larr;</a>
+  <div class="home-title"><span>🏠</span> Home</div>
+</div>
+
+<div id="design-root"></div>
+
+<div class="home-actions">
+  <button class="home-btn home-btn-save" onclick="saveAndConfirm()">💾 Сохранить</button>
+  <button class="home-btn home-btn-reset" onclick="resetDesign()">🔄 Сбросить настройки</button>
+  <button class="home-btn home-btn-back" onclick="location.href='/'">⬅ Вернуться на Dashboard</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var DESIGN_KEY = 'keeperhome_design';
+var DESIGN_DEFAULTS = {
+  bgColor: '', cardBg: '', cardBorder: '', titleColor: '', textColor: '',
+  mutedColor: '', fontFamily: '', autoTimeSync: true
+};
+function loadDesignSettings() {
+  try { return Object.assign({}, DESIGN_DEFAULTS, JSON.parse(localStorage.getItem(DESIGN_KEY) || '{}')); }
+  catch(e) { return Object.assign({}, DESIGN_DEFAULTS); }
+}
+function saveDesignSettings(s) {
+  try { localStorage.setItem(DESIGN_KEY, JSON.stringify(s)); } catch(e) {}
+}
+function clearDesignSettings() {
+  try { localStorage.removeItem(DESIGN_KEY); } catch(e) {}
+}
+
+var BG_PRESETS = [
+  { label: 'Авто', value: '', preview: 'linear-gradient(135deg,#2E2A25,#38322C)' },
+  { label: 'Тёмный', value: '#1A1614', preview: 'linear-gradient(135deg,#1A1614,#252018)' },
+  { label: 'Серый', value: '#2A2A30', preview: 'linear-gradient(135deg,#2A2A30,#35353C)' },
+  { label: 'Синий', value: '#1A2030', preview: 'linear-gradient(135deg,#1A2030,#252838)' },
+  { label: 'Зелёный', value: '#1A2820', preview: 'linear-gradient(135deg,#1A2820,#203028)' },
+  { label: 'Коричневый', value: '#2A2018', preview: 'linear-gradient(135deg,#2A2018,#382C1C)' },
+  { label: 'Фиолетовый', value: '#22182A', preview: 'linear-gradient(135deg,#22182A,#2C2038)' },
+  { label: 'Розовый', value: '#2A1822', preview: 'linear-gradient(135deg,#2A1822,#38202C)' },
+];
+var CARD_PRESETS = [
+  { label: 'Авто', value: '', preview: 'rgba(255,248,240,0.07)' },
+  { label: 'Белый', value: 'rgba(255,255,255,0.10)', preview: 'rgba(255,255,255,0.10)' },
+  { label: 'Тёплый', value: 'rgba(255,240,200,0.10)', preview: 'rgba(255,240,200,0.10)' },
+  { label: 'Холодный', value: 'rgba(180,200,255,0.08)', preview: 'rgba(180,200,255,0.08)' },
+  { label: 'Золотой', value: 'rgba(212,155,90,0.10)', preview: 'rgba(212,155,90,0.10)' },
+  { label: 'Зелёный', value: 'rgba(120,200,120,0.08)', preview: 'rgba(120,200,120,0.08)' },
+];
+var TITLE_COLORS = [
+  { label: 'Авто', value: '' },
+  { label: 'Золотой', value: '#D49B5A' },
+  { label: 'Белый', value: '#FFFFFF' },
+  { label: 'Розовый', value: '#E8A0B8' },
+  { label: 'Зелёный', value: '#7ABF7A' },
+  { label: 'Синий', value: '#7AB0D4' },
+  { label: 'Фиолетовый', value: '#B8A0E0' },
+  { label: 'Красный', value: '#D46A6A' },
+];
+var TEXT_COLORS = [
+  { label: 'Авто', value: '' },
+  { label: 'Белый', value: '#F0F0F0' },
+  { label: 'Тёплый', value: '#F0E8DC' },
+  { label: 'Серый', value: '#C0C0C0' },
+  { label: 'Холодный', value: '#D0D8E8' },
+];
+var FONTS = [
+  { label: 'Системный', value: '' },
+  { label: 'Inter', value: "'Inter', sans-serif" },
+  { label: 'Roboto', value: "'Roboto', sans-serif" },
+  { label: 'Comfortaa', value: "'Comfortaa', cursive" },
+  { label: 'Nunito', value: "'Nunito', sans-serif" },
+  { label: 'PT Sans', value: "'PT Sans', sans-serif" },
+];
+
+function applyDesignSettings(s) {
+  var r = document.documentElement.style;
+  if (s.bgColor) { r.setProperty('--bg', s.bgColor); r.setProperty('--bg-solid', s.bgColor); }
+  if (s.cardBg) {
+    r.setProperty('--bg-card', s.cardBg);
+    r.setProperty('--bg-card-hover', s.cardBg.replace(/[\d.]+\)$/, function(m){ return (parseFloat(m)+0.06).toFixed(2)+')'; }));
+  }
+  if (s.cardBorder) r.setProperty('--border', s.cardBorder);
+  if (s.titleColor) r.setProperty('--primary', s.titleColor);
+  if (s.textColor) { r.setProperty('--text', s.textColor); r.setProperty('--text-secondary', s.textColor); }
+  if (s.mutedColor) r.setProperty('--text-muted', s.mutedColor);
+  if (s.fontFamily) document.body.style.fontFamily = s.fontFamily;
+}
+
+function renderDesignPanel() {
+  var s = loadDesignSettings();
+  var html = '<div class="design-panel">';
+
+  html += '<div class="dp-section"><div class="dp-section-title">\uD83D\uDD04 Авто-синхронизация</div>';
+  html += '<div class="dp-row"><span class="dp-label">Синхронизация с временем суток</span>';
+  html += '<div class="dp-toggle' + (s.autoTimeSync ? ' active' : '') + '" id="dp-auto-toggle" onclick="toggleAutoSync()"></div></div>';
+  html += '<div class="dp-row"><span class="dp-label" style="font-size:10px;color:var(--text-muted)">Когда включено — фон и акценты меняются автоматически</span></div></div>';
+
+  html += '<div class="dp-section"><div class="dp-section-title">\uD83D\uDDBC Фон</div><div class="dp-colors">';
+  BG_PRESETS.forEach(function(p, i) {
+    html += '<div class="dp-color-swatch' + (s.bgColor === p.value ? ' active' : '') + '" ';
+    html += 'style="background:' + p.preview + '" title="' + p.label + '" onclick="setDesignBg(' + i + ')"></div>';
+  });
+  html += '</div></div>';
+
+  html += '<div class="dp-section"><div class="dp-section-title">\uD83C\uDCCF Карточки</div><div class="dp-colors">';
+  CARD_PRESETS.forEach(function(p, i) {
+    html += '<div class="dp-color-swatch' + (s.cardBg === p.value ? ' active' : '') + '" ';
+    html += 'style="background:' + p.preview + ';border-color:rgba(255,255,255,0.15)" title="' + p.label + '" onclick="setDesignCard(' + i + ')"></div>';
+  });
+  html += '</div></div>';
+
+  html += '<div class="dp-section"><div class="dp-section-title">\u270F\uFE0F Цвет заголовков</div><div class="dp-colors">';
+  TITLE_COLORS.forEach(function(p, i) {
+    var bg = p.value || 'linear-gradient(135deg,var(--primary),var(--primary-light))';
+    html += '<div class="dp-color-swatch' + (s.titleColor === p.value ? ' active' : '') + '" ';
+    html += 'style="background:' + bg + '" title="' + p.label + '" onclick="setDesignTitle(' + i + ')"></div>';
+  });
+  html += '</div></div>';
+
+  html += '<div class="dp-section"><div class="dp-section-title">\uD83D\uDCDD Цвет текста</div><div class="dp-colors">';
+  TEXT_COLORS.forEach(function(p, i) {
+    var bg = p.value || 'var(--text)';
+    html += '<div class="dp-color-swatch' + (s.textColor === p.value ? ' active' : '') + '" ';
+    html += 'style="background:' + bg + '" title="' + p.label + '" onclick="setDesignText(' + i + ')"></div>';
+  });
+  html += '</div></div>';
+
+  html += '<div class="dp-section"><div class="dp-section-title">\uD83D\uDD24 Шрифт</div><div class="dp-fonts">';
+  FONTS.forEach(function(p, i) {
+    html += '<button class="dp-font-btn' + (s.fontFamily === p.value ? ' active' : '') + '" ';
+    html += 'style="' + (p.value ? 'font-family:' + p.value : '') + '" ';
+    html += 'onclick="setDesignFont(' + i + ')">' + p.label + '</button>';
+  });
+  html += '</div></div>';
+
+  html += '<div class="dp-section"><div class="dp-section-title">\uD83D\uDC41 Предпросмотр</div>';
+  html += '<div class="dp-preview"><div class="dp-preview-card">';
+  html += '<div style="font-size:14px;font-weight:700;color:' + (s.titleColor || 'var(--primary)') + ';margin-bottom:6px">Заголовок карточки</div>';
+  html += '<div style="font-size:12px;color:' + (s.textColor || 'var(--text-secondary)') + ';line-height:1.5">Это пример текста на карточке. Здесь видно как будет выглядеть оформление.</div>';
+  html += '</div></div></div>';
+
+  html += '</div>';
+  return html;
+}
+
+function setDesignBg(i) {
+  var s = loadDesignSettings(); s.bgColor = BG_PRESETS[i].value; s.autoTimeSync = false;
+  saveDesignSettings(s); applyDesignSettings(s); updateDesignPanel();
+}
+function setDesignCard(i) {
+  var s = loadDesignSettings(); s.cardBg = CARD_PRESETS[i].value;
+  saveDesignSettings(s); applyDesignSettings(s); updateDesignPanel();
+}
+function setDesignTitle(i) {
+  var s = loadDesignSettings(); s.titleColor = TITLE_COLORS[i].value;
+  saveDesignSettings(s); applyDesignSettings(s); updateDesignPanel();
+}
+function setDesignText(i) {
+  var s = loadDesignSettings(); s.textColor = TEXT_COLORS[i].value;
+  saveDesignSettings(s); applyDesignSettings(s); updateDesignPanel();
+}
+function setDesignFont(i) {
+  var s = loadDesignSettings(); s.fontFamily = FONTS[i].value;
+  saveDesignSettings(s); applyDesignSettings(s); updateDesignPanel();
+}
+function toggleAutoSync() {
+  var s = loadDesignSettings(); s.autoTimeSync = !s.autoTimeSync;
+  if (s.autoTimeSync) {
+    s.bgColor = ''; s.cardBg = ''; s.titleColor = ''; s.textColor = ''; s.mutedColor = '';
+    document.documentElement.removeAttribute('style');
+    document.body.style.fontFamily = '';
+    fetch('/api/pulse').then(function(r){return r.json()}).then(function(d){
+      if (d.period) applyTimeTheme(d.period);
+    });
+  } else {
+    var ds = loadDesignSettings(); applyDesignSettings(ds);
+  }
+  saveDesignSettings(s); updateDesignPanel();
+}
+function resetDesign() {
+  clearDesignSettings();
+  document.documentElement.removeAttribute('style');
+  document.body.style.fontFamily = '';
+  applyTimeThemeSync();
+  updateDesignPanel();
+  showToast('\uD83C\uDFA8 Оформление сброшено');
+}
+function updateDesignPanel() {
+  var mc = document.getElementById('design-root');
+  if (mc) mc.innerHTML = renderDesignPanel();
+}
+function saveAndConfirm() {
+  var s = loadDesignSettings();
+  applyDesignSettings(s);
+  showToast('\u2705 Настройки сохранены');
+}
+
+var PERIOD_MAP = { "ночь": "night", "утро": "morning", "день": "day", "вечер": "evening" };
+function applyTimeTheme(period) {
+  var t = PERIOD_MAP[period] || 'day';
+  document.documentElement.setAttribute('data-time', t);
+}
+function applyTimeThemeSync() {
+  try { fetch('/api/pulse').then(function(r){return r.json()}).then(function(d){
+    if (d.period) applyTimeTheme(d.period);
+  }).catch(function(){}); } catch(e) {}
+}
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  if (t) { t.textContent = msg; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 2000); }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  var ds = loadDesignSettings();
+  if (ds.autoTimeSync !== false || !ds.bgColor) applyTimeThemeSync();
+  if (ds.autoTimeSync === false) applyDesignSettings(ds);
+  updateDesignPanel();
+});
+</script>
+</body>
+</html>

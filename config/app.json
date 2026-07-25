@@ -1,0 +1,58 @@
+{
+    "app_name": "KeeperHome",
+    "app_name_ru": "Хранитель дома",
+    "version": "0.2.0",
+    "encoding": "utf-8",
+    "db_path": "memory/keeper.db",
+    "max_history": 5,
+    "modules": {
+        "dashboard": {
+            "enabled": true,
+            "label": "Главная"
+        },
+        "home": {
+            "enabled": true,
+            "label": "Дом"
+        },
+        "parent": {
+            "enabled": true,
+            "label": "Родитель"
+        },
+        "child": {
+            "enabled": true,
+            "label": "Ребёнок"
+        },
+        "kitchen": {
+            "enabled": true,
+            "label": "Кухня"
+        },
+        "health": {
+            "enabled": true,
+            "label": "Здоровье"
+        },
+        "calendar": {
+            "enabled": true,
+            "label": "Календарь"
+        },
+        "habits": {
+            "enabled": true,
+            "label": "Привычки"
+        },
+        "checklist": {
+            "enabled": true,
+            "label": "Чеклист"
+        },
+        "documents": {
+            "enabled": true,
+            "label": "Документы"
+        },
+        "routine": {
+            "enabled": true,
+            "label": "Распорядок"
+        },
+        "search": {
+            "enabled": true,
+            "label": "Поиск"
+        }
+    }
+}
